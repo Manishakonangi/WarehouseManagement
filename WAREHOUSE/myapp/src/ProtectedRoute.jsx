@@ -1,12 +1,40 @@
 import { Navigate } from "react-router-dom";
 
-export default function ProtectedRoute({ children, role }) {
-  const user = JSON.parse(localStorage.getItem("user"));
+export default function ProtectedRoute({
+  children,
+  role,
+}) {
+  const user = JSON.parse(
+    localStorage.getItem("user")
+  );
 
-  if (!user) return <Navigate to="/login" replace />;
+  // Not logged in
+  if (!user) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+      />
+    );
+  }
 
-  if (role && user.role !== role) {
-    return <Navigate to={`/${user.role}`} replace />;
+  // Normalize roles
+  const userRole = (user.role || "")
+    .toLowerCase()
+    .trim();
+
+  const requiredRole = (role || "")
+    .toLowerCase()
+    .trim();
+
+  // Role mismatch
+  if (requiredRole && userRole !== requiredRole) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+      />
+    );
   }
 
   return children;

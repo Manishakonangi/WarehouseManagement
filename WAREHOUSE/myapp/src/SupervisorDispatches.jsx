@@ -63,18 +63,25 @@ export default function SupervisorDispatches() {
   localStorage.setItem("tracking", JSON.stringify(next));
   setTracking(next);
 
- 
-  if (status === "Delivered") {
-    let orders = JSON.parse(localStorage.getItem("sales_orders")) || [];
+  /* ⭐ VERY IMPORTANT — CONNECT ADMIN DASHBOARD */
+ if (status === "Delivered") {
+  let orders =
+    JSON.parse(localStorage.getItem("sales_orders")) || [];
 
-    orders = orders.map((o) =>
-      String(o.orderId) === String(orderId)
-        ? { ...o, status: "DELIVERED" }
-        : o
-    );
+  orders = orders.map((o) =>
+    String(o.orderId) === String(orderId)
+      ? { ...o, status: "DELIVERED" }
+      : o
+  );
 
-    localStorage.setItem("sales_orders", JSON.stringify(orders));
-  }
+  localStorage.setItem(
+    "sales_orders",
+    JSON.stringify(orders)
+  );
+
+  // ADD THIS LINE
+  window.dispatchEvent(new Event("storage"));
+}
 };
 
   const dispatchOrder = async (order) => {
@@ -101,7 +108,7 @@ export default function SupervisorDispatches() {
     ];
 
     localStorage.setItem("tracking", JSON.stringify(saved));
-    setTracking(saved);      
+    setTracking(saved);        // ⭐ IMPORTANT FIX
     setTrackPage(1);
 
     setTimeout(() => persistTracking(order.orderId, "In Transit", "City Hub"), 3000);
@@ -208,3 +215,4 @@ export default function SupervisorDispatches() {
     </div>
   );
 }
+

@@ -49,7 +49,8 @@ export default function SupervisorDashboard() {
     if (!email) return;
 
     try {
-     
+      /* ================= Warehouses ================= */
+
       const allWH =
         JSON.parse(localStorage.getItem("warehouses")) || [];
 
@@ -60,13 +61,13 @@ export default function SupervisorDashboard() {
         )
       );
 
-      
+      /* ================= Inventory ================= */
 
       const inventory = await safeFetch(
         "http://localhost:8088/api/products"
       );
 
-     
+      /* ================= Orders ================= */
 
       const backendOrders = await safeFetch(
         "http://localhost:8089/api/orders"
@@ -75,7 +76,7 @@ export default function SupervisorDashboard() {
       const localOrders =
         JSON.parse(localStorage.getItem("sales_orders")) || [];
 
-     
+      // Merge without duplicates (based on orderId)
       const map = new Map();
 
       [...backendOrders, ...localOrders].forEach((o) => {
@@ -85,7 +86,8 @@ export default function SupervisorDashboard() {
 
       const allOrders = Array.from(map.values());
 
-   
+      /* ================= STATUS COUNT ================= */
+
       setStats({
   inventory: inventory.length,
 
@@ -102,9 +104,16 @@ export default function SupervisorDashboard() {
     ["SHIPPED", "DISPATCHED", "DISPATCH"].includes(normalize(o.status))
   ).length,
 
-  delivered: allOrders.filter((o) =>
-    ["DELIVERED", "COMPLETED", "COMPLETE"].includes(normalize(o.status))
-  ).length,
+  delivered: allOrders.filter((o) => {
+  const s = normalize(o.status);
+
+  return (
+    s === "DELIVERED" ||
+    s === "COMPLETED" ||
+    s === "COMPLETE" ||
+    s.includes("DELIVER")
+  );
+}).length,
 });
     } catch (e) {
       console.log("Dashboard load error", e);
@@ -134,6 +143,7 @@ export default function SupervisorDashboard() {
         Supervisor Live Dashboard
       </h1>
 
+      {/* ================= STATS ================= */}
 
       <div className="grid grid-cols-5 gap-6 mb-14">
         {[
@@ -150,7 +160,7 @@ export default function SupervisorDashboard() {
         ))}
       </div>
 
-      
+      {/* ================= WAREHOUSES ================= */}
 
       <h2 className="text-2xl text-amber-400 mb-4">
         Warehouses Assigned To You
