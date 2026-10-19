@@ -1,1 +1,17 @@
-/.metadata/
+# Git Bash crash dump
+*.stackdump
+
+# Node dependencies
+node_modules/
+**/node_modules/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
